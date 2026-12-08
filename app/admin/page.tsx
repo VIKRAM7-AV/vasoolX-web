@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 // 1. API & TYPES
 // ==========================================
 import api from "@/api/api";
+import { DISBURSEMENT_RATE } from "@/constants/commission";
 
 interface Payment {
   date: string;
@@ -549,7 +550,7 @@ export default function AdminDashboard() {
                           ) : (
                             <>
                               <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
-                                {formatCurrency(user.amount * 0.8)}
+                                {formatCurrency(user.amount * DISBURSEMENT_RATE)}
                               </div>
                               <div className="text-[9px] text-slate-500 dark:text-slate-400">
                                 Due: {installment}

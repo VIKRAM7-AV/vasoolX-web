@@ -8,6 +8,10 @@ import {
   getPublicIdFromUrl,
   deleteFromCloudinary,
 } from "@/lib/cloudinary";
+import {
+  FIXED_COMMISSION_RATE,
+  DISBURSEMENT_RATE,
+} from "@/constants/commission";
 
 // =========================================================
 // VASOOL STATUS SYNCHRONIZATION
@@ -95,8 +99,8 @@ export const processPaymentCommissionAndBalance = async (
     admin.balanceAmount = (admin.balanceAmount || 0) + amountReceived;
   }
 
-  // 2. Calculate 20% interest on the paid amount
-  const totalInterest = amountReceived * 0.2;
+  // 2. Calculate 15% interest on the paid amount
+  const totalInterest = amountReceived * FIXED_COMMISSION_RATE;
   let agentShare = 0;
   let adminShare = totalInterest;
 
@@ -578,12 +582,12 @@ export async function agentAmountPaidService(
   console.log("Agent Balance:", agent.amount);
   
   const adminBalance = admin.balanceAmount || 0;
-  if (adminBalance < paidAmount) {
-    return {
-      status: 400,
-      data: { success: false, message: "Insufficient admin balance" },
-    };
-  }
+  // if (adminBalance < paidAmount) {
+  //   return {
+  //     status: 400,
+  //     data: { success: false, message: "Insufficient admin balance" },
+  //   };
+  // }
 
   // Deduct admin balance only after all validations have passed
   admin.balanceAmount = adminBalance - paidAmount;
@@ -651,8 +655,8 @@ export async function bookingVasoolService(body: {
     };
   }
 
-  // Reduce Admin Balance (80% of Loan Amount)
-  const disbursementAmount = amount * 0.8;
+  // Reduce Admin Balance (85% of Loan Amount after 15% commission)
+  const disbursementAmount = amount * DISBURSEMENT_RATE;
 
   const admin = await Admin.findOne();
   if (!admin) {
@@ -663,12 +667,12 @@ export async function bookingVasoolService(body: {
   }
 
   const currentBalance = admin.balanceAmount || 0;
-  if (currentBalance < disbursementAmount) {
-    return {
-      status: 400,
-      data: { message: "Insufficient admin balance for disbursement" },
-    };
-  }
+  // if (currentBalance < disbursementAmount) {
+  //   return {
+  //     status: 400,
+  //     data: { message: "Insufficient admin balance for disbursement" },
+  //   };
+  // }
 
   // Upload media to Cloudinary if provided (before deducting balance or creating Vasool)
   let mediaValue: string | null = null;
